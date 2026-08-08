@@ -1,6 +1,7 @@
 import Matter from 'matter-js';
 import Bird from '../components/Bird';
 import Floor from '../components/Floor';
+import PipePair from '../components/Pipe';
 import {
   BIRD_HEIGHT,
   BIRD_START_X,
@@ -8,9 +9,12 @@ import {
   BIRD_WIDTH,
   FLOOR_HEIGHT,
   GRAVITY,
+  PIPE_COUNT,
+  PIPE_SPACING,
   SCREEN_HEIGHT,
   SCREEN_WIDTH,
 } from '../constants';
+import { pipeBodiesForGap, randomGapCenterY } from '../utils/pipes';
 
 export function createEntities() {
   const engine = Matter.Engine.create({ enableSleeping: false });
@@ -42,12 +46,29 @@ export function createEntities() {
     { isStatic: true, label: 'ceiling' }
   );
 
-  Matter.World.add(world, [bird, floor, ceiling]);
+  const pipeBodies: Matter.Body[] = [];
+  const pipeEntities: Record<string, unknown> = {};
+
+  for (let i = 1; i <= PIPE_COUNT; i++) {
+    const x = SCREEN_WIDTH + i * PIPE_SPACING;
+    const gapCenterY = randomGapCenterY();
+    const { topBody, bottomBody } = pipeBodiesForGap(x, gapCenterY);
+    pipeBodies.push(topBody, bottomBody);
+    pipeEntities[`pipe${i}`] = {
+      topBody,
+      bottomBody,
+      scored: false,
+      renderer: PipePair,
+    };
+  }
+
+  Matter.World.add(world, [bird, floor, ceiling, ...pipeBodies]);
 
   return {
     physics: { engine, world },
     bird: { body: bird, renderer: Bird },
     floor: { body: floor, renderer: Floor },
     ceiling: { body: ceiling },
+    ...pipeEntities,
   };
 }

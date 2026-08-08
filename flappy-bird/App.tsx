@@ -2,14 +2,14 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { GameEngine } from 'react-native-game-engine';
 import { createEntities } from './src/entities';
-import { Physics } from './src/systems';
+import { Physics, Pipes } from './src/systems';
 
 export default function App() {
   return (
     <View style={styles.container}>
       <GameEngine
         style={styles.game}
-        systems={[Physics]}
+        systems={[Physics, Pipes]}
         entities={createEntities()}
       />
       <StatusBar style="auto" />
