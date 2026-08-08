@@ -1,0 +1,27 @@
+{
+  "name": "flappy-bird",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~57.0.11",
+    "expo-av": "^16.0.8",
+    "expo-status-bar": "~57.0.1",
+    "matter-js": "^0.20.0",
+    "react": "19.2.3",
+    "react-native": "0.86.2",
+    "react-native-game-engine": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/matter-js": "^0.20.2",
+    "@types/react": "~19.2.2",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "private": true
+}
