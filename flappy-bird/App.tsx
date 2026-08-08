@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GameEngine } from 'react-native-game-engine';
+import Score from './src/components/Score';
 import { createEntities } from './src/entities';
 import { Physics, Pipes } from './src/systems';
 import { GameStatus } from './src/types';
@@ -16,17 +17,21 @@ export default function App() {
   const engineRef = useRef<GameEngineRef>(null);
   const [entities] = useState(() => createEntities());
   const [gameStatus, setGameStatus] = useState<GameStatus>('playing');
+  const [score, setScore] = useState(0);
 
   const handleEvent = useCallback((event: { type: string }) => {
     if (event.type === 'game-over') {
       setGameStatus('gameOver');
       engineRef.current?.stop();
+    } else if (event.type === 'score') {
+      setScore((current) => current + 1);
     }
   }, []);
 
   const handleRestart = useCallback(() => {
     engineRef.current?.swap(createEntities());
     setGameStatus('playing');
+    setScore(0);
     engineRef.current?.start();
   }, []);
 
@@ -39,10 +44,12 @@ export default function App() {
         entities={entities}
         onEvent={handleEvent}
       />
+      {gameStatus === 'playing' && <Score value={score} />}
       {gameStatus === 'gameOver' && (
         <View style={styles.overlay}>
           <View style={styles.panel}>
             <Text style={styles.title}>Game Over</Text>
+            <Score value={score} variant="panel" />
             <TouchableOpacity style={styles.button} onPress={handleRestart}>
               <Text style={styles.buttonText}>Restart</Text>
             </TouchableOpacity>

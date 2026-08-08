@@ -17,8 +17,13 @@ function rightmostPipeX(entities: Record<string, any>, keys: string[]): number {
   return rightmostX;
 }
 
-export default function Pipes(entities: Record<string, any>) {
+export default function Pipes(
+  entities: Record<string, any>,
+  { dispatch }: { dispatch: (event: { type: string }) => void }
+) {
   const keys = pipeKeys(entities);
+  const bird = entities.bird.body as Matter.Body;
+  const birdLeftEdge = bird.bounds.min.x;
 
   for (const key of keys) {
     const pair = entities[key];
@@ -27,6 +32,17 @@ export default function Pipes(entities: Record<string, any>) {
         x: body.position.x - PIPE_SPEED,
         y: body.position.y,
       });
+    }
+  }
+
+  for (const key of keys) {
+    const pair = entities[key];
+    if (!pair.scored) {
+      const rightEdge = pair.topBody.bounds.max.x as number;
+      if (rightEdge < birdLeftEdge) {
+        pair.scored = true;
+        dispatch({ type: 'score' });
+      }
     }
   }
 
