@@ -64,8 +64,26 @@ export function createEntities() {
 
   Matter.World.add(world, [bird, floor, ceiling, ...pipeBodies]);
 
+  const physics = {
+    engine,
+    world,
+    collided: false,
+    gameOverDispatched: false,
+  };
+
+  Matter.Events.on(engine, 'collisionStart', (event) => {
+    for (const pair of event.pairs) {
+      const labels = [pair.bodyA.label, pair.bodyB.label];
+      const hitBird = labels.includes('bird');
+      const hitPipeOrFloor = labels.includes('pipe') || labels.includes('floor');
+      if (hitBird && hitPipeOrFloor) {
+        physics.collided = true;
+      }
+    }
+  });
+
   return {
-    physics: { engine, world },
+    physics,
     bird: { body: bird, renderer: Bird },
     floor: { body: floor, renderer: Floor },
     ceiling: { body: ceiling },
