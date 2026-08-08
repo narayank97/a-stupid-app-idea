@@ -1,0 +1,14 @@
+---
+description: Pull request targeting conventions for this repo
+alwaysApply: true
+---
+
+# Pull request targeting
+
+When creating a pull request in this repo:
+
+- **Always target `develop`** as the base branch.
+- **Never open PRs to `main` automatically.** Karun will create PRs to `main` manually when ready.
+- Use `gh pr create --base develop` (or set base to `develop` when editing an existing PR).
+
+Feature branches (`cursor-commands`, etc.) merge into `develop` first. `main` is reserved for manual promotion only.
