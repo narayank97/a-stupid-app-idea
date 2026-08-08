@@ -1,38 +1,45 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GameEngine } from 'react-native-game-engine';
+import GameOverScreen from './src/components/GameOverScreen';
 import Score from './src/components/Score';
+import StartScreen from './src/components/StartScreen';
 import { createEntities } from './src/entities';
 import { Physics, Pipes } from './src/systems';
 import { GameStatus } from './src/types';
 
 type GameEngineRef = GameEngine & {
-  stop: () => void;
-  start: () => void;
   swap: (entities: Record<string, unknown>) => Promise<void>;
 };
 
 export default function App() {
   const engineRef = useRef<GameEngineRef>(null);
   const [entities] = useState(() => createEntities());
-  const [gameStatus, setGameStatus] = useState<GameStatus>('playing');
+  const [gameStatus, setGameStatus] = useState<GameStatus>('ready');
   const [score, setScore] = useState(0);
+
+  const setStatus = useCallback(
+    (status: GameStatus, options?: { pendingFlap?: boolean }) => {
+      if (status === 'ready' || status === 'playing') {
+        const nextEntities = createEntities();
+        if (options?.pendingFlap) {
+          nextEntities.physics.pendingFlap = true;
+        }
+        engineRef.current?.swap(nextEntities);
+        setScore(0);
+      }
+      setGameStatus(status);
+    },
+    []
+  );
 
   const handleEvent = useCallback((event: { type: string }) => {
     if (event.type === 'game-over') {
       setGameStatus('gameOver');
-      engineRef.current?.stop();
     } else if (event.type === 'score') {
       setScore((current) => current + 1);
     }
-  }, []);
-
-  const handleRestart = useCallback(() => {
-    engineRef.current?.swap(createEntities());
-    setGameStatus('playing');
-    setScore(0);
-    engineRef.current?.start();
   }, []);
 
   return (
@@ -42,19 +49,19 @@ export default function App() {
         style={styles.game}
         systems={[Physics, Pipes]}
         entities={entities}
+        running={gameStatus === 'playing'}
         onEvent={handleEvent}
       />
       {gameStatus === 'playing' && <Score value={score} />}
+      {gameStatus === 'ready' && (
+        <StartScreen onStart={() => setStatus('playing', { pendingFlap: true })} />
+      )}
       {gameStatus === 'gameOver' && (
-        <View style={styles.overlay}>
-          <View style={styles.panel}>
-            <Text style={styles.title}>Game Over</Text>
-            <Score value={score} variant="panel" />
-            <TouchableOpacity style={styles.button} onPress={handleRestart}>
-              <Text style={styles.buttonText}>Restart</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <GameOverScreen
+          score={score}
+          onPlayAgain={() => setStatus('playing')}
+          onMenu={() => setStatus('ready')}
+        />
       )}
       <StatusBar style="auto" />
     </View>
@@ -69,38 +76,5 @@ const styles = StyleSheet.create({
   game: {
     flex: 1,
     backgroundColor: '#87CEEB',
-  },
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  panel: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderRadius: 12,
-    padding: 24,
-    alignItems: 'center',
-    minWidth: 200,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 16,
-  },
-  button: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
   },
 });

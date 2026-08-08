@@ -69,6 +69,7 @@ export function createEntities() {
     world,
     collided: false,
     gameOverDispatched: false,
+    pendingFlap: false,
   };
 
   Matter.Events.on(engine, 'collisionStart', (event) => {

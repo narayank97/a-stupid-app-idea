@@ -13,6 +13,11 @@ export default function Physics(
     return entities;
   }
 
+  if (physics.pendingFlap) {
+    Matter.Body.setVelocity(bird, { x: bird.velocity.x, y: FLAP_VELOCITY });
+    physics.pendingFlap = false;
+  }
+
   touches
     .filter((touch) => touch.type === 'press')
     .forEach(() => {
