@@ -15,5 +15,5 @@ export interface PipePairEntity {
 }
 
 export interface GameEvent {
-  type: 'game-over' | 'score';
+  type: 'death' | 'score';
 }

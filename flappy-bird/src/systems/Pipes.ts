@@ -1,5 +1,6 @@
 import Matter from 'matter-js';
 import { PIPE_SPEED, PIPE_SPACING } from '../constants';
+import { playScore } from '../utils/sounds';
 import { randomGapCenterY, repositionPipePair } from '../utils/pipes';
 
 function pipeKeys(entities: Record<string, unknown>): string[] {
@@ -21,6 +22,11 @@ export default function Pipes(
   entities: Record<string, any>,
   { dispatch }: { dispatch: (event: { type: string }) => void }
 ) {
+  const physics = entities.physics;
+  if (physics.dying || physics.gameOverDispatched) {
+    return entities;
+  }
+
   const keys = pipeKeys(entities);
   const bird = entities.bird.body as Matter.Body;
   const birdLeftEdge = bird.bounds.min.x;
@@ -35,12 +41,15 @@ export default function Pipes(
     }
   }
 
+  entities.floor.scrollX = ((entities.floor.scrollX ?? 0) + PIPE_SPEED) % 10000;
+
   for (const key of keys) {
     const pair = entities[key];
     if (!pair.scored) {
       const rightEdge = pair.topBody.bounds.max.x as number;
       if (rightEdge < birdLeftEdge) {
         pair.scored = true;
+        playScore();
         dispatch({ type: 'score' });
       }
     }

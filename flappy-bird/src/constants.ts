@@ -23,3 +23,14 @@ export const PIPE_MIN_EDGE = 80; // min distance of gap center from top/bottom
 
 // Floor
 export const FLOOR_HEIGHT = 80;
+export const FLOOR_STRIPE_WIDTH = 24;
+
+// Visual polish
+export const SKY_COLOR = '#87CEEB';
+export const PIPE_CAP_OVERHANG = 8;
+export const PIPE_CAP_HEIGHT = 24;
+export const CLOUD_COUNT = 3;
+export const CLOUD_SPEEDS = [0.3, 0.5, 0.7]; // fraction of PIPE_SPEED
+export const DEATH_FLASH_MS = 100;
+export const DEATH_DELAY_MS = 500;
+export const WING_FLAP_MS = 150;

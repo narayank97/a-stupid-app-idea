@@ -1,12 +1,14 @@
 import Matter from 'matter-js';
 import { StyleSheet, View } from 'react-native';
 import { BIRD_HEIGHT, BIRD_WIDTH, FLAP_VELOCITY } from '../constants';
+import BirdGraphic from './BirdGraphic';
 
 interface BirdProps {
   body: Matter.Body;
+  flapTick?: number;
 }
 
-export default function Bird({ body }: BirdProps) {
+export default function Bird({ body, flapTick = 0 }: BirdProps) {
   const width = BIRD_WIDTH;
   const height = BIRD_HEIGHT;
   const x = body.position.x - width / 2;
@@ -17,25 +19,14 @@ export default function Bird({ body }: BirdProps) {
   );
 
   return (
-    <View
-      style={[
-        styles.bird,
-        {
-          left: x,
-          top: y,
-          width,
-          height,
-          transform: [{ rotate: `${rotation}deg` }],
-        },
-      ]}
-    />
+    <View style={[styles.wrapper, { left: x, top: y, width, height }]}>
+      <BirdGraphic width={width} height={height} rotation={rotation} flapTick={flapTick} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bird: {
+  wrapper: {
     position: 'absolute',
-    backgroundColor: '#FFD700',
-    borderRadius: 4,
   },
 });

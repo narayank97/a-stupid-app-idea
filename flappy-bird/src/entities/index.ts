@@ -68,6 +68,7 @@ export function createEntities() {
     engine,
     world,
     collided: false,
+    dying: false,
     gameOverDispatched: false,
     pendingFlap: false,
   };
@@ -85,8 +86,8 @@ export function createEntities() {
 
   return {
     physics,
-    bird: { body: bird, renderer: Bird },
-    floor: { body: floor, renderer: Floor },
+    bird: { body: bird, renderer: Bird, flapTick: 0 },
+    floor: { body: floor, renderer: Floor, scrollX: 0 },
     ceiling: { body: ceiling },
     ...pipeEntities,
   };
