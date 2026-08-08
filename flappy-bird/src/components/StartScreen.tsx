@@ -4,10 +4,11 @@ import { BIRD_HEIGHT, BIRD_WIDTH } from '../constants';
 import BirdGraphic from './BirdGraphic';
 
 interface StartScreenProps {
+  highScore: number;
   onStart: () => void;
 }
 
-export default function StartScreen({ onStart }: StartScreenProps) {
+export default function StartScreen({ highScore, onStart }: StartScreenProps) {
   const pulse = useRef(new Animated.Value(1)).current;
   const [flapFrame, setFlapFrame] = useState(0);
 
@@ -41,6 +42,7 @@ export default function StartScreen({ onStart }: StartScreenProps) {
   return (
     <Pressable style={styles.overlay} onPress={onStart}>
       <Text style={styles.title}>Flappy Bird</Text>
+      <Text style={styles.bestScore}>Best: {highScore}</Text>
       <BirdGraphic
         width={BIRD_WIDTH}
         height={BIRD_HEIGHT}
@@ -68,10 +70,19 @@ const styles = StyleSheet.create({
     fontSize: 42,
     fontWeight: 'bold',
     color: '#fff',
-    marginBottom: 32,
+    marginBottom: 8,
     textShadowColor: '#000',
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
+  },
+  bestScore: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#fff',
+    marginBottom: 16,
+    textShadowColor: '#000',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 3,
   },
   hint: {
     fontSize: 24,

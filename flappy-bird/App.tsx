@@ -10,6 +10,7 @@ import { DEATH_DELAY_MS, DEATH_FLASH_MS } from './src/constants';
 import { createEntities } from './src/entities';
 import { Physics, Pipes } from './src/systems';
 import { GameStatus } from './src/types';
+import { getHighScore, setHighScore } from './src/utils/storage';
 import { loadSounds, playHit } from './src/utils/sounds';
 
 type GameEngineRef = GameEngine & {
@@ -18,16 +19,28 @@ type GameEngineRef = GameEngine & {
 
 export default function App() {
   const engineRef = useRef<GameEngineRef>(null);
+  const scoreRef = useRef(0);
+  const highScoreRef = useRef(0);
   const [entities] = useState(() => createEntities());
   const [gameStatus, setGameStatus] = useState<GameStatus>('ready');
   const [score, setScore] = useState(0);
+  const [highScore, setHighScoreState] = useState(0);
+  const [isNewBest, setIsNewBest] = useState(false);
   const [showFlash, setShowFlash] = useState(false);
   const [isDying, setIsDying] = useState(false);
   const deathTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     void loadSounds();
+    let cancelled = false;
+    getHighScore().then((stored) => {
+      if (!cancelled) {
+        highScoreRef.current = stored;
+        setHighScoreState(stored);
+      }
+    });
     return () => {
+      cancelled = true;
       if (deathTimerRef.current) {
         clearTimeout(deathTimerRef.current);
       }
@@ -42,7 +55,9 @@ export default function App() {
           nextEntities.physics.pendingFlap = true;
         }
         engineRef.current?.swap(nextEntities);
+        scoreRef.current = 0;
         setScore(0);
+        setIsNewBest(false);
         setShowFlash(false);
         setIsDying(false);
       }
@@ -61,11 +76,22 @@ export default function App() {
         clearTimeout(deathTimerRef.current);
       }
       deathTimerRef.current = setTimeout(() => {
+        const currentScore = scoreRef.current;
+        if (currentScore > highScoreRef.current) {
+          highScoreRef.current = currentScore;
+          setIsNewBest(true);
+          setHighScoreState(currentScore);
+          void setHighScore(currentScore);
+        }
         setIsDying(false);
         setGameStatus('gameOver');
       }, DEATH_DELAY_MS);
     } else if (event.type === 'score') {
-      setScore((current) => current + 1);
+      setScore((current) => {
+        const next = current + 1;
+        scoreRef.current = next;
+        return next;
+      });
     }
   }, []);
 
@@ -85,11 +111,16 @@ export default function App() {
       {showFlash && <View style={styles.flash} pointerEvents="none" />}
       {gameStatus === 'playing' && !isDying && <Score value={score} />}
       {gameStatus === 'ready' && (
-        <StartScreen onStart={() => setStatus('playing', { pendingFlap: true })} />
+        <StartScreen
+          highScore={highScore}
+          onStart={() => setStatus('playing', { pendingFlap: true })}
+        />
       )}
       {gameStatus === 'gameOver' && (
         <GameOverScreen
           score={score}
+          highScore={highScore}
+          isNewBest={isNewBest}
           onPlayAgain={() => setStatus('playing')}
           onMenu={() => setStatus('ready')}
         />

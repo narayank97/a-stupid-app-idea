@@ -3,12 +3,16 @@ import Score from './Score';
 
 interface GameOverScreenProps {
   score: number;
+  highScore: number;
+  isNewBest: boolean;
   onPlayAgain: () => void;
   onMenu: () => void;
 }
 
 export default function GameOverScreen({
   score,
+  highScore,
+  isNewBest,
   onPlayAgain,
   onMenu,
 }: GameOverScreenProps) {
@@ -17,6 +21,11 @@ export default function GameOverScreen({
       <View style={styles.panel}>
         <Text style={styles.title}>Game Over</Text>
         <Score value={score} variant="panel" />
+        {isNewBest ? (
+          <Text style={styles.newBest}>New Best!</Text>
+        ) : (
+          <Text style={styles.bestScore}>Best: {highScore}</Text>
+        )}
         <TouchableOpacity style={styles.button} onPress={onPlayAgain}>
           <Text style={styles.buttonText}>Play Again</Text>
         </TouchableOpacity>
@@ -50,6 +59,18 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 16,
+  },
+  bestScore: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#555',
+    marginTop: 8,
+  },
+  newBest: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FF9800',
+    marginTop: 8,
   },
   button: {
     backgroundColor: '#4CAF50',
