@@ -8,14 +8,14 @@ export const BIRD_WIDTH = 40;
 export const BIRD_HEIGHT = 30;
 export const BIRD_START_X = SCREEN_WIDTH / 4;
 export const BIRD_START_Y = SCREEN_HEIGHT / 2;
-export const FLAP_VELOCITY = -8; // upward impulse on tap
+export const FLAP_VELOCITY = -8; // upward impulse on tap (~1/4 screen climb)
 
 // Physics
-export const GRAVITY = 0.8;
+export const GRAVITY = 0.75; // slightly floatier arc for clearer tap feedback
 
 // Pipes
 export const PIPE_WIDTH = 65;
-export const PIPE_GAP = 200; // vertical gap the bird flies through
+export const PIPE_GAP = 210; // vertical gap the bird flies through (tuned up from 200)
 export const PIPE_SPEED = 3; // px per frame moving left
 export const PIPE_SPACING = SCREEN_WIDTH * 0.75; // horizontal distance between pipe pairs
 export const PIPE_COUNT = 3; // pairs kept alive and recycled

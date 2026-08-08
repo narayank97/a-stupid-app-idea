@@ -64,7 +64,15 @@ export function createEntities() {
 
   Matter.World.add(world, [bird, floor, ceiling, ...pipeBodies]);
 
-  const physics = {
+  const physics: {
+    engine: Matter.Engine;
+    world: Matter.World;
+    collided: boolean;
+    dying: boolean;
+    gameOverDispatched: boolean;
+    pendingFlap: boolean;
+    cleanup?: () => void;
+  } = {
     engine,
     world,
     collided: false,
@@ -73,7 +81,7 @@ export function createEntities() {
     pendingFlap: false,
   };
 
-  Matter.Events.on(engine, 'collisionStart', (event) => {
+  const onCollisionStart = (event: Matter.IEventCollision<Matter.Engine>) => {
     for (const pair of event.pairs) {
       const labels = [pair.bodyA.label, pair.bodyB.label];
       const hitBird = labels.includes('bird');
@@ -82,7 +90,14 @@ export function createEntities() {
         physics.collided = true;
       }
     }
-  });
+  };
+
+  Matter.Events.on(engine, 'collisionStart', onCollisionStart);
+
+  physics.cleanup = () => {
+    Matter.Events.off(engine, 'collisionStart', onCollisionStart);
+    Matter.Engine.clear(engine);
+  };
 
   return {
     physics,

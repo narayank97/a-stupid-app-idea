@@ -29,6 +29,7 @@ export default function App() {
   const [showFlash, setShowFlash] = useState(false);
   const [isDying, setIsDying] = useState(false);
   const deathTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     void loadSounds();
@@ -41,6 +42,7 @@ export default function App() {
     });
     return () => {
       cancelled = true;
+      cleanupRef.current?.();
       if (deathTimerRef.current) {
         clearTimeout(deathTimerRef.current);
       }
@@ -50,7 +52,9 @@ export default function App() {
   const setStatus = useCallback(
     (status: GameStatus, options?: { pendingFlap?: boolean }) => {
       if (status === 'ready' || status === 'playing') {
+        cleanupRef.current?.();
         const nextEntities = createEntities();
+        cleanupRef.current = nextEntities.physics.cleanup ?? null;
         if (options?.pendingFlap) {
           nextEntities.physics.pendingFlap = true;
         }
